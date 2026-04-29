@@ -3,198 +3,427 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>太陽の紋章を調べる</title>
+<title>太陽の紋章チェック</title>
 <style>
+  :root {
+    --paper: #fffaf0;
+    --paper-deep: #fbf1df;
+    --coral: #e77b73;
+    --coral-deep: #c9575b;
+    --gold: #c99a3a;
+    --sage: #8fa98d;
+    --ink: #5f4a3a;
+    --muted: #8a7565;
+  }
+
   body {
-    font-family: "Hiragino Sans", "Yu Gothic", sans-serif;
-    padding: 20px;
-    background: #fff5f7;
-    color: #333;
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Hiragino Sans", serif;
+    margin: 0;
+    padding: 24px 16px;
+    background:
+      radial-gradient(circle at top left, rgba(231, 123, 115, 0.16), transparent 30%),
+      radial-gradient(circle at bottom right, rgba(143, 169, 141, 0.18), transparent 32%),
+      #fffaf5;
+    color: var(--ink);
   }
 
   .container {
-    max-width: 480px;
+    max-width: 520px;
     margin: 0 auto;
+    padding: 22px;
+    border-radius: 28px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.78), rgba(255,250,240,0.92)),
+      var(--paper);
+    border: 1px solid rgba(201, 154, 58, 0.52);
+    box-shadow: 0 10px 28px rgba(137, 94, 64, 0.12);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .container::before {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    border: 1px solid rgba(201, 154, 58, 0.58);
+    border-radius: 22px;
+    pointer-events: none;
+  }
+
+  .ornament {
+    text-align: center;
+    color: var(--gold);
+    letter-spacing: 8px;
+    font-size: 17px;
+    margin: 4px 0 8px;
   }
 
   h1 {
-    font-size: 20px;
+    font-size: 24px;
     text-align: center;
-    color: #9d174d;
+    margin: 6px 0 10px;
+    color: var(--coral-deep);
+    font-weight: 700;
+    letter-spacing: 0.08em;
   }
 
   .description {
     text-align: center;
     font-size: 14px;
-    color: #666;
-    line-height: 1.7;
+    line-height: 1.9;
+    color: var(--muted);
     margin-bottom: 18px;
+  }
+
+  .description strong {
+    color: var(--coral-deep);
+  }
+
+  .form-area {
+    background: rgba(255, 255, 255, 0.68);
+    border: 1px solid rgba(201, 154, 58, 0.35);
+    border-radius: 18px;
+    padding: 14px;
+    margin-top: 12px;
   }
 
   input, button {
     width: 100%;
     box-sizing: border-box;
-    padding: 11px;
+    padding: 12px;
     margin-top: 10px;
     font-size: 16px;
-    border-radius: 8px;
+    border-radius: 999px;
+    font-family: inherit;
   }
 
   input {
-    border: 1px solid #fbcfe8;
+    border: 1px solid rgba(201, 154, 58, 0.55);
+    background: #fffdf8;
+    color: var(--ink);
+    text-align: center;
   }
 
   button {
-    background: #ec4899;
+    background: linear-gradient(135deg, #f2a19a, var(--coral));
     color: white;
-    border: none;
+    border: 1px solid rgba(190, 103, 96, 0.55);
     cursor: pointer;
-    font-weight: bold;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    box-shadow: 0 5px 12px rgba(201, 87, 91, 0.22);
+  }
+
+  button:hover {
+    opacity: 0.94;
   }
 
   .card {
-    margin-top: 20px;
-    padding: 18px;
-    border-radius: 16px;
-    background: #fff0f3;
-    border: 1px solid #fbcfe8;
+    margin-top: 22px;
+    padding: 20px 18px;
+    border-radius: 22px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.82), rgba(255,248,238,0.96));
+    border: 1px solid rgba(201, 154, 58, 0.48);
+    box-shadow: 0 8px 18px rgba(137, 94, 64, 0.10);
+    position: relative;
+  }
+
+  .card::before,
+  .card::after {
+    content: "✦";
+    position: absolute;
+    top: 12px;
+    color: var(--gold);
+    font-size: 14px;
+  }
+
+  .card::before { left: 16px; }
+  .card::after { right: 16px; }
+
+  .main-seal {
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .main-seal .caption {
+    font-size: 13px;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 6px;
+    letter-spacing: 0.08em;
+  }
+
+  .main-seal .seal-name {
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--coral-deep);
+    line-height: 1.4;
+    letter-spacing: 0.04em;
   }
 
   .kin {
     text-align: center;
-    font-size: 32px;
-    font-weight: bold;
-    color: #db2777;
-    margin-bottom: 15px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 10px 0 14px;
+    padding: 9px;
+    background: rgba(251, 241, 223, 0.8);
+    border-radius: 999px;
+    border: 1px solid rgba(201, 154, 58, 0.32);
   }
 
   .item {
-    margin: 8px 0;
+    margin: 9px 0;
+    padding: 10px 12px;
     font-size: 16px;
+    line-height: 1.5;
+    background: rgba(255, 255, 255, 0.54);
+    border-radius: 14px;
+    border-left: 4px solid rgba(143, 169, 141, 0.7);
   }
 
   .label {
-    color: #9d174d;
-    font-weight: bold;
+    color: var(--coral-deep);
+    font-weight: 700;
   }
 
   .note {
     margin-top: 12px;
     font-size: 12px;
-    color: #777;
+    line-height: 1.6;
+    color: var(--muted);
+    text-align: center;
   }
 
   .error {
     margin-top: 20px;
     padding: 14px;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #fff1f2;
-    border: 1px solid #fecdd3;
-    color: #be123c;
+    border: 1px solid #f5b7bd;
+    color: #a43f45;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 480px) {
+    body {
+      padding: 16px 10px;
+    }
+
+    .container {
+      padding: 20px 16px;
+      border-radius: 24px;
+    }
+
+    h1 {
+      font-size: 22px;
+    }
+
+    .main-seal .seal-name {
+      font-size: 27px;
+    }
   }
 </style>
 </head>
-
 <body>
-<div class="container">
-  <h1>太陽の紋章を調べる</h1>
 
+<div class="container">
+  <div class="ornament">✦ ・ ☀ ・ ✦</div>
+  <h1>太陽の紋章チェック</h1>
   <div class="description">
-    生年月日を入力すると、太陽の紋章・KINナンバー・銀河の音・ウェイブスペルを表示します。
+    生年月日を入力して、まずはあなたの<br>
+    <strong>太陽の紋章</strong>を調べてみましょう。<br>
+    KINナンバー・銀河の音・ウェイブスペルも一緒に表示されます。
   </div>
 
-  <input type="date" id="birthdate" min="1910-01-01" max="2065-12-31">
-  <button type="button" onclick="calc()">計算する</button>
+  <div class="form-area">
+    <input type="date" id="birthdate" min="1910-01-01" max="2065-12-31">
+    <button type="button" onclick="calc()">太陽の紋章を調べる</button>
+  </div>
 
   <div id="result"></div>
 </div>
 
 <script>
-const START_YEAR = 1910;
-const END_YEAR = 2065;
-const START_MONTH_BASE = 62;
-const TZOLKIN_LENGTH = 260;
-const DAYS_IN_MONTH = [31,28,31,30,31,30,31,31,30,31,30,31];
+  // ===== 設定 =====
+  // アップロードされた早見表データの規則に合わせた計算方式です。
+  // 1910年1月の基準値を62とし、各月の基準値に日付を足してKINを出します。
+  // うるう年の2月29日は、2月28日として計算します。
 
-const SOLAR_SEALS = [
-  "赤い竜","白い風","青い夜","黄色い種","赤い蛇",
-  "白い世界の橋渡し","青い手","黄色い星","赤い月","白い犬",
-  "青い猿","黄色い人","赤い空歩く者","白い魔法使い","青い鷲",
-  "黄色い戦士","赤い地球","白い鏡","青い嵐","黄色い太陽"
-];
+  const START_YEAR = 1910;
+  const END_YEAR = 2065;
+  const START_MONTH_BASE = 62;
+  const TZOLKIN_LENGTH = 260;
+  const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
-const WAVESPELLS = [
-  "赤い竜","白い魔法使い","青い手","黄色い太陽","赤い空歩く者",
-  "白い世界の橋渡し","青い嵐","黄色い人","赤い蛇","白い鏡",
-  "青い猿","黄色い種","赤い地球","白い犬","青い夜",
-  "黄色い戦士","赤い月","白い風","青い鷲","黄色い星"
-];
+  const SOLAR_SEALS = [
+    "赤い龍", "白い風", "青い夜", "黄色い種", "赤い蛇",
+    "白い世界の橋渡し", "青い手", "黄色い星", "赤い月", "白い犬",
+    "青い猿", "黄色い人", "赤い空歩く人", "白い魔法使い", "青い鷲",
+    "黄色い戦士", "赤い地球", "白い鏡", "青い嵐", "黄色い太陽"
+  ];
 
-function mod(n, m) {
-  return ((n % m) + m) % m;
-}
+  const WAVESPELLS = [
+    "赤い龍", "白い魔法使い", "青い手", "黄色い太陽", "赤い空歩く人",
+    "白い世界の橋渡し", "青い嵐", "黄色い人", "赤い蛇", "白い鏡",
+    "青い猿", "黄色い種", "赤い地球", "白い犬", "青い夜",
+    "黄色い戦士", "赤い月", "白い風", "青い鷲", "黄色い星"
+  ];
 
-function isLeapYear(year) {
-  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
-}
-
-function getMonthBase(year, month) {
-  let days = 0;
-
-  for (let y = START_YEAR; y < year; y++) {
-    days += 365;
+  function mod(n, m) {
+    return ((n % m) + m) % m;
   }
 
-  for (let m = 1; m < month; m++) {
-    days += DAYS_IN_MONTH[m - 1];
+  function isLeapYear(year) {
+    return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
   }
 
-  return mod(START_MONTH_BASE + days, TZOLKIN_LENGTH);
-}
+  function normalizeDateForKin(year, month, day) {
+    // うるう年の2月29日は、仕様どおり2月28日として扱う。
+    if (isLeapYear(year) && month === 2 && day === 29) {
+      return { year, month, day: 28, wasLeapDayAdjusted: true };
+    }
 
-function calculateKin(year, month, day) {
-  if (year < START_YEAR || year > END_YEAR) {
-    throw new Error("対応範囲は1910年〜2065年です。");
+    return { year, month, day, wasLeapDayAdjusted: false };
   }
 
-  if (month === 2 && day === 29 && isLeapYear(year)) {
-    day = 28;
+  function validateDate(year, month, day) {
+    if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) {
+      throw new Error("日付を正しく入力してください。");
+    }
+
+    if (year < START_YEAR || year > END_YEAR) {
+      throw new Error(`対応範囲は${START_YEAR}年1月1日〜${END_YEAR}年12月31日です。`);
+    }
+
+    if (month < 1 || month > 12) {
+      throw new Error("月の指定が正しくありません。");
+    }
+
+    const maxDay = month === 2 && isLeapYear(year) ? 29 : DAYS_IN_MONTH[month - 1];
+    if (day < 1 || day > maxDay) {
+      throw new Error("存在しない日付です。入力内容を確認してください。");
+    }
   }
 
-  const monthBase = getMonthBase(year, month);
-  const kin = mod(monthBase + day - 1, TZOLKIN_LENGTH) + 1;
-  const tone = mod(kin - 1, 13) + 1;
-  const solarSeal = SOLAR_SEALS[mod(kin - 1, 20)];
-  const wavespell = WAVESPELLS[Math.floor((kin - 1) / 13)];
+  function getMonthBase(year, month) {
+    let offsetDays = 0;
 
-  return { kin, tone, solarSeal, wavespell };
-}
+    // 早見表仕様では、うるう年も2月29日を加算しない。
+    // そのため、1年は常に365日として進める。
+    for (let y = START_YEAR; y < year; y++) {
+      offsetDays += 365;
+    }
 
-function calc() {
-  const input = document.getElementById("birthdate").value;
-  const result = document.getElementById("result");
+    for (let m = 1; m < month; m++) {
+      offsetDays += DAYS_IN_MONTH[m - 1];
+    }
 
-  if (!input) {
-    result.innerHTML = '<div class="error">生年月日を入力してください。</div>';
-    return;
+    return mod(START_MONTH_BASE + offsetDays, TZOLKIN_LENGTH);
   }
 
-  try {
-    const [year, month, day] = input.split("-").map(Number);
-    const data = calculateKin(year, month, day);
+  function calculateKin(year, month, day) {
+    validateDate(year, month, day);
 
-    result.innerHTML = `
-      <div class="card">
-　　　　<div class="kin">${data.solarSeal}</div>
-　　　　<div class="item"><span class="label">KINナンバー：</span>${data.kin}</div>
-        <div class="item"><span class="label">銀河の音：</span>音 ${data.tone}</div>
-        <div class="item"><span class="label">ウェイブスペル：</span>${data.wavespell}</div>
-      </div>
-    `;
-  } catch (e) {
-    result.innerHTML = `<div class="error">${e.message}</div>`;
+    const normalized = normalizeDateForKin(year, month, day);
+    const monthBase = getMonthBase(normalized.year, normalized.month);
+    const kin = mod(monthBase + normalized.day - 1, TZOLKIN_LENGTH) + 1;
+    const tone = mod(kin - 1, 13) + 1;
+    const solarSeal = SOLAR_SEALS[mod(kin - 1, 20)];
+    const wavespell = WAVESPELLS[Math.floor((kin - 1) / 13)];
+
+    return {
+      kin,
+      tone,
+      solarSeal,
+      wavespell,
+      wasLeapDayAdjusted: normalized.wasLeapDayAdjusted
+    };
   }
-}
+
+  function calc() {
+    const input = document.getElementById("birthdate").value;
+    const resultElement = document.getElementById("result");
+
+    if (!input) {
+      resultElement.innerHTML = '<div class="error">生年月日を入力してください。</div>';
+      return;
+    }
+
+    try {
+      const [year, month, day] = input.split("-").map(Number);
+      const result = calculateKin(year, month, day);
+      const leapNote = result.wasLeapDayAdjusted
+        ? '<div class="note">※2月29日は、仕様により2月28日として計算しています。</div>'
+        : '';
+
+      resultElement.innerHTML = `
+        <div class="card">
+          <div class="main-seal">
+            <div class="caption">あなたの太陽の紋章</div>
+            <div class="seal-name">${result.solarSeal}</div>
+          </div>
+          <div class="kin">KIN ${result.kin}</div>
+          <div class="item"><span class="label">銀河の音：</span>音 ${result.tone}</div>
+          <div class="item"><span class="label">ウェイブスペル：</span>${result.wavespell}</div>
+          ${leapNote}
+        </div>
+      `;
+    } catch (error) {
+      resultElement.innerHTML = `<div class="error">${error.message}</div>`;
+    }
+  }
+
+  // ===== 簡易テスト =====
+  // ブラウザのコンソールで確認できます。
+  // 失敗した場合は console.error が出ます。
+  function runTests() {
+    const tests = [
+      {
+        name: "1979年6月12日はKIN190",
+        actual: calculateKin(1979, 6, 12).kin,
+        expected: 190
+      },
+      {
+        name: "1981年2月25日はKIN33",
+        actual: calculateKin(1981, 2, 25).kin,
+        expected: 33
+      },
+      {
+        name: "1979年6月12日の銀河の音は8",
+        actual: calculateKin(1979, 6, 12).tone,
+        expected: 8
+      },
+      {
+        name: "1979年6月12日の太陽の紋章は白い犬",
+        actual: calculateKin(1979, 6, 12).solarSeal,
+        expected: "白い犬"
+      },
+      {
+        name: "1979年6月12日のウェイブスペルは青い夜",
+        actual: calculateKin(1979, 6, 12).wavespell,
+        expected: "青い夜"
+      },
+      {
+        name: "うるう年の2月29日は2月28日として計算する",
+        actual: calculateKin(2024, 2, 29).kin,
+        expected: calculateKin(2024, 2, 28).kin
+      }
+    ];
+
+    tests.forEach(test => {
+      if (test.actual !== test.expected) {
+        console.error(`テスト失敗：${test.name}`, `expected=${test.expected}`, `actual=${test.actual}`);
+      } else {
+        console.log(`テスト成功：${test.name}`);
+      }
+    });
+  }
+
+  runTests();
 </script>
+
 </body>
 </html>
