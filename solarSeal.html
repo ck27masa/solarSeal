@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>太陽の紋章を調べる</title>
+<style>
+  body {
+    font-family: "Hiragino Sans", "Yu Gothic", sans-serif;
+    padding: 20px;
+    background: #fff5f7;
+    color: #333;
+  }
+
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-size: 20px;
+    text-align: center;
+    color: #9d174d;
+  }
+
+  .description {
+    text-align: center;
+    font-size: 14px;
+    color: #666;
+    line-height: 1.7;
+    margin-bottom: 18px;
+  }
+
+  input, button {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px;
+    margin-top: 10px;
+    font-size: 16px;
+    border-radius: 8px;
+  }
+
+  input {
+    border: 1px solid #fbcfe8;
+  }
+
+  button {
+    background: #ec4899;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+  }
+
+  .card {
+    margin-top: 20px;
+    padding: 18px;
+    border-radius: 16px;
+    background: #fff0f3;
+    border: 1px solid #fbcfe8;
+  }
+
+  .kin {
+    text-align: center;
+    font-size: 32px;
+    font-weight: bold;
+    color: #db2777;
+    margin-bottom: 15px;
+  }
+
+  .item {
+    margin: 8px 0;
+    font-size: 16px;
+  }
+
+  .label {
+    color: #9d174d;
+    font-weight: bold;
+  }
+
+  .note {
+    margin-top: 12px;
+    font-size: 12px;
+    color: #777;
+  }
+
+  .error {
+    margin-top: 20px;
+    padding: 14px;
+    border-radius: 12px;
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    color: #be123c;
+  }
+</style>
+</head>
+
+<body>
+<div class="container">
+  <h1>太陽の紋章を調べる</h1>
+
+  <div class="description">
+    生年月日を入力すると、太陽の紋章・KINナンバー・銀河の音・ウェイブスペルを表示します。
+  </div>
+
+  <input type="date" id="birthdate" min="1910-01-01" max="2065-12-31">
+  <button type="button" onclick="calc()">計算する</button>
+
+  <div id="result"></div>
+</div>
+
+<script>
+const START_YEAR = 1910;
+const END_YEAR = 2065;
+const START_MONTH_BASE = 62;
+const TZOLKIN_LENGTH = 260;
+const DAYS_IN_MONTH = [31,28,31,30,31,30,31,31,30,31,30,31];
+
+const SOLAR_SEALS = [
+  "赤い竜","白い風","青い夜","黄色い種","赤い蛇",
+  "白い世界の橋渡し","青い手","黄色い星","赤い月","白い犬",
+  "青い猿","黄色い人","赤い空歩く者","白い魔法使い","青い鷲",
+  "黄色い戦士","赤い地球","白い鏡","青い嵐","黄色い太陽"
+];
+
+const WAVESPELLS = [
+  "赤い竜","白い魔法使い","青い手","黄色い太陽","赤い空歩く者",
+  "白い世界の橋渡し","青い嵐","黄色い人","赤い蛇","白い鏡",
+  "青い猿","黄色い種","赤い地球","白い犬","青い夜",
+  "黄色い戦士","赤い月","白い風","青い鷲","黄色い星"
+];
+
+function mod(n, m) {
+  return ((n % m) + m) % m;
+}
+
+function isLeapYear(year) {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
+
+function getMonthBase(year, month) {
+  let days = 0;
+
+  for (let y = START_YEAR; y < year; y++) {
+    days += 365;
+  }
+
+  for (let m = 1; m < month; m++) {
+    days += DAYS_IN_MONTH[m - 1];
+  }
+
+  return mod(START_MONTH_BASE + days, TZOLKIN_LENGTH);
+}
+
+function calculateKin(year, month, day) {
+  if (year < START_YEAR || year > END_YEAR) {
+    throw new Error("対応範囲は1910年〜2065年です。");
+  }
+
+  if (month === 2 && day === 29 && isLeapYear(year)) {
+    day = 28;
+  }
+
+  const monthBase = getMonthBase(year, month);
+  const kin = mod(monthBase + day - 1, TZOLKIN_LENGTH) + 1;
+  const tone = mod(kin - 1, 13) + 1;
+  const solarSeal = SOLAR_SEALS[mod(kin - 1, 20)];
+  const wavespell = WAVESPELLS[Math.floor((kin - 1) / 13)];
+
+  return { kin, tone, solarSeal, wavespell };
+}
+
+function calc() {
+  const input = document.getElementById("birthdate").value;
+  const result = document.getElementById("result");
+
+  if (!input) {
+    result.innerHTML = '<div class="error">生年月日を入力してください。</div>';
+    return;
+  }
+
+  try {
+    const [year, month, day] = input.split("-").map(Number);
+    const data = calculateKin(year, month, day);
+
+    result.innerHTML = `
+      <div class="card">
+　　　　<div class="kin">${data.solarSeal}</div>
+　　　　<div class="item"><span class="label">KINナンバー：</span>${data.kin}</div>
+        <div class="item"><span class="label">銀河の音：</span>音 ${data.tone}</div>
+        <div class="item"><span class="label">ウェイブスペル：</span>${data.wavespell}</div>
+      </div>
+    `;
+  } catch (e) {
+    result.innerHTML = `<div class="error">${e.message}</div>`;
+  }
+}
+</script>
+</body>
+</html>
